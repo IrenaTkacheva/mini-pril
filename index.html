@@ -69,7 +69,7 @@
 
         .instructions-content, .questions-content { flex: 1; overflow-y: auto; padding-bottom: 10px; }
         
-        .instructions-block, .question-block { padding: 16px; border-radius: var(--border-radius); margin-bottom: 12px; }
+        .instructions-block, .question-block { padding: 16px; border-radius: var(--border-radius); margin-bottom: 12px; background: var(--bg-card); }
         .instructions-block.positive { background: rgba(52, 199, 89, 0.15); border-left: 4px solid var(--success); }
         .instructions-block.negative { background: rgba(255, 59, 48, 0.15); border-left: 4px solid var(--danger); }
         .instructions-block h3, .question-block p { font-size: 14px; margin-bottom: 12px; font-weight: 500; color: var(--text-primary); line-height: 1.4; }
@@ -151,11 +151,11 @@
             <div class="header"><h2 id="device-title">Устройство</h2></div>
             <div class="content instructions-content">
                 <div class="instructions-block positive"><h3>✅ ЧТО МОЖНО СДЕЛАТЬ САМОСТОЯТЕЛЬНО:</h3><ol id="can-do-list"></ol></div>
-                <div class="instructions-block negative"><h3>⚠️ ЧТО ДЕЛАТЬ НЕЛЬЗЯ:</h3><ul id="cannot-do-list"></ul></div>
+                <div class="instructions-block negative"><h3>️ ЧТО ДЕЛАТЬ НЕЛЬЗЯ:</h3><ul id="cannot-do-list"></ul></div>
                 <div class="instructions-disclaimer"><strong>💡 Важно:</strong>Эти рекомендации позволят обезопасить ваши данные и помогут нам более точно установить причину неисправности.</div>
             </div>
             <div class="actions">
-                <button class="btn btn-primary" data-action="to-questions"><span></span> Далее</button>
+                <button class="btn btn-primary" data-action="to-questions"><span>📋</span> Далее</button>
                 <button class="btn btn-secondary" data-action="back-to-devices">Другое устройство</button>
             </div>
         </section>
@@ -197,9 +197,28 @@
                         <button class="question-option" data-value="unsure">Не уверен</button>
                     </div>
                 </div>
+
+                <div class="question-block" data-question="os_type" id="os-question" style="display: none;">
+                    <p>Какая операционная система использовалась?</p>
+                    <div class="question-options">
+                        <button class="question-option" data-value="windows">Windows</button>
+                        <button class="question-option" data-value="macos">macOS</button>
+                        <button class="question-option" data-value="linux">Linux</button>
+                        <button class="question-option" data-value="other">Другая / Не знаю</button>
+                    </div>
+                </div>
+
+                <div class="question-block" data-question="os_version" id="os-version-question" style="display: none;">
+                    <p>Версия операционной системы?</p>
+                    <div class="question-options">
+                        <button class="question-option" data-value="10">Windows 10</button>
+                        <button class="question-option" data-value="11">Windows 11</button>
+                        <button class="question-option" data-value="other">Другая</button>
+                    </div>
+                </div>
             </div>
             <div class="actions">
-                <button class="btn btn-primary" data-action="send-request"><span>📩</span> Отправить заявку</button>
+                <button class="btn btn-primary" data-action="send-request"><span></span> Отправить заявку</button>
                 <button class="btn btn-secondary" data-action="back-to-instructions">Назад к инструкциям</button>
             </div>
         </section>
@@ -242,7 +261,21 @@
             'other': { name: 'Другое', icon: 'help-circle', canDo: ['Опишите проблему', 'Не ремонтируйте сами', 'Сохраните как есть'], cannotDo: ['Не разбирайте', 'Не мочите', 'Не используйте без консультации'] }
         };
 
-        const state = { selectedDevice: null, orderNumber: null, userData: null, phone: null, initData: null, answers: { formatted: null, recovery_attempts: null, problem_time: null, physical_damage: null } };
+        const state = { 
+            selectedDevice: null, 
+            orderNumber: null, 
+            userData: null, 
+            phone: null, 
+            initData: null, 
+            answers: { 
+                formatted: null, 
+                recovery_attempts: null, 
+                problem_time: null, 
+                physical_damage: null,
+                os_type: null,
+                os_version: null
+            } 
+        };
 
         const WebApp = window.WebApp || window.Telegram?.WebApp;
         const GOOGLE_SHEETS_URL = 'ВСТАВЬТЕ_СЮДА_ВАШ_URL_ИЗ_GOOGLE_APPS_SCRIPT';
@@ -278,6 +311,23 @@
             const deviceCode = deviceKey.toUpperCase().slice(0, 3);
             const random = Math.floor(Math.random() * 900 + 100);
             return `AIK-${deviceCode}-${date}-${random}`;
+        }
+
+        function updateQuestionsForDevice() {
+            const osQuestion = document.getElementById('os-question');
+            const osVersionQuestion = document.getElementById('os-version-question');
+            
+            if (state.selectedDevice === 'hdd' || state.selectedDevice === 'ssd') {
+                osQuestion.style.display = 'block';
+                osVersionQuestion.style.display = 'block';
+            } else {
+                osQuestion.style.display = 'none';
+                osVersionQuestion.style.display = 'none';
+                state.answers.os_type = null;
+                state.answers.os_version = null;
+                osQuestion.querySelectorAll('.question-option').forEach(opt => opt.classList.remove('selected'));
+                osVersionQuestion.querySelectorAll('.question-option').forEach(opt => opt.classList.remove('selected'));
+            }
         }
 
         async function initWebApp() {
@@ -355,6 +405,7 @@
             document.getElementById('device-title').textContent = device.name;
             document.getElementById('can-do-list').innerHTML = device.canDo.map(item => `<li>${item}</li>`).join('');
             document.getElementById('cannot-do-list').innerHTML = device.cannotDo.map(item => `<li>${item}</li>`).join('');
+            updateQuestionsForDevice();
             showScreen('screen-instructions');
         }
 
@@ -390,9 +441,8 @@
                     userData: state.userData
                 };
                 
-                console.log('📩 Заявка:', orderData);
+                console.log(' Заявка:', orderData);
                 
-                // Отправка в Google Sheets (если URL указан)
                 if (GOOGLE_SHEETS_URL !== 'ВСТАВЬТЕ_СЮДА_ВАШ_URL_ИЗ_GOOGLE_APPS_SCRIPT') {
                     try {
                         await fetch(GOOGLE_SHEETS_URL, {
@@ -403,7 +453,7 @@
                         });
                         console.log('✅ Отправлено в Google Sheets');
                     } catch (e) {
-                        console.warn('️ Не удалось отправить в Google Sheets:', e);
+                        console.warn('⚠️ Не удалось отправить в Google Sheets:', e);
                     }
                 }
                 
@@ -456,9 +506,8 @@
             
             try {
                 state.phone = cleanPhone;
-                console.log(' Телефон:', cleanPhone);
+                console.log('📱 Телефон:', cleanPhone);
                 
-                // Отправка телефона в Google Sheets
                 if (GOOGLE_SHEETS_URL !== 'ВСТАВЬТЕ_СЮДА_ВАШ_URL_ИЗ_GOOGLE_APPS_SCRIPT' && state.orderNumber) {
                     try {
                         await fetch(GOOGLE_SHEETS_URL, {
@@ -472,7 +521,7 @@
                             })
                         });
                     } catch (e) {
-                        console.warn('️ Не удалось отправить телефон:', e);
+                        console.warn('⚠️ Не удалось отправить телефон:', e);
                     }
                 }
                 
@@ -498,7 +547,7 @@
             state.selectedDevice = null;
             state.orderNumber = null;
             state.phone = null;
-            state.answers = { formatted: null, recovery_attempts: null, problem_time: null, physical_damage: null };
+            state.answers = { formatted: null, recovery_attempts: null, problem_time: null, physical_damage: null, os_type: null, os_version: null };
             document.querySelectorAll('.question-option').forEach(o => o.classList.remove('selected'));
             document.getElementById('phone-section').style.display = 'block';
             document.getElementById('phone-success-message').style.display = 'none';
