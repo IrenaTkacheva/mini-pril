@@ -6,7 +6,6 @@
     <title>АЙКЭН — Восстановление данных</title>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        /* ... (те же стили что и раньше) ... */
         :root {
             --bg-primary: #ffffff;
             --bg-secondary: #f5f5f7;
@@ -36,12 +35,7 @@
             --accent-hover: #409cff;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -51,457 +45,141 @@
             transition: background-color var(--transition), color var(--transition);
         }
 
-        #app {
-            max-width: 480px;
-            margin: 0 auto;
-            min-height: 100vh;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-        }
+        #app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding: 20px; display: flex; flex-direction: column; }
 
-        .screen {
-            display: none;
-            flex-direction: column;
-            min-height: calc(100vh - 40px);
-            animation: fadeIn 0.3s ease;
-        }
+        .screen { display: none; flex-direction: column; min-height: calc(100vh - 40px); animation: fadeIn 0.3s ease; }
+        .screen.active { display: flex; }
 
-        .screen.active {
-            display: flex;
-        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        .header { text-align: center; margin-bottom: 24px; }
+        .logo { width: 64px; height: 64px; background: var(--accent); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 24px; font-weight: bold; }
+        .header h2 { font-size: 18px; font-weight: 600; }
 
-        .header {
-            text-align: center;
-            margin-bottom: 24px;
-        }
+        .welcome-message { padding: 20px; background: var(--bg-card); border-radius: var(--border-radius); margin-bottom: 20px; }
+        .greeting { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+        .mission { font-size: 15px; line-height: 1.6; margin-bottom: 16px; font-style: italic; border-left: 3px solid var(--accent); padding-left: 12px; }
+        .experience { font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; }
 
-        .logo {
-            width: 64px;
-            height: 64px;
-            background: var(--accent);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 12px;
-            font-size: 24px;
-            font-weight: bold;
-        }
+        .device-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; flex: 1; }
+        .device-btn { background: var(--bg-card); border: 2px solid transparent; border-radius: var(--border-radius); padding: 16px 12px; color: var(--text-primary); font-size: 13px; font-weight: 500; cursor: pointer; transition: all var(--transition); text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70px; }
+        .device-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .device-btn:active { transform: translateY(0); }
+        .device-icon { width: 22px; height: 22px; margin-bottom: 6px; color: var(--text-primary); stroke-width: 2; }
 
-        .header h2 {
-            font-size: 18px;
-            font-weight: 600;
-        }
+        .instructions-content, .questions-content { flex: 1; overflow-y: auto; padding-bottom: 10px; }
+        
+        .instructions-block, .question-block { padding: 16px; border-radius: var(--border-radius); margin-bottom: 12px; }
+        .instructions-block.positive { background: rgba(52, 199, 89, 0.15); border-left: 4px solid var(--success); }
+        .instructions-block.negative { background: rgba(255, 59, 48, 0.15); border-left: 4px solid var(--danger); }
+        .instructions-block h3, .question-block p { font-size: 14px; margin-bottom: 12px; font-weight: 500; color: var(--text-primary); line-height: 1.4; }
+        .instructions-block ol, .instructions-block ul { padding-left: 20px; font-size: 14px; line-height: 1.6; color: var(--text-secondary); }
+        .instructions-block li { margin-bottom: 8px; }
 
-        .welcome-message {
-            padding: 20px;
-            background: var(--bg-card);
-            border-radius: var(--border-radius);
-            margin-bottom: 20px;
-        }
+        .instructions-disclaimer { padding: 16px; background: var(--bg-card); border-radius: var(--border-radius); font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-top: 8px; border-left: 3px solid var(--accent); }
+        .instructions-disclaimer strong { color: var(--text-primary); display: block; margin-bottom: 8px; }
 
-        .greeting {
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 16px;
-        }
-
-        .mission {
-            font-size: 15px;
-            line-height: 1.6;
-            margin-bottom: 16px;
-            font-style: italic;
-            border-left: 3px solid var(--accent);
-            padding-left: 12px;
-        }
-
-        .experience {
-            font-size: 14px;
-            color: var(--text-secondary);
-            margin-bottom: 16px;
-        }
-
-        .device-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            flex: 1;
-        }
-
-        .device-btn {
-            background: var(--bg-card);
-            border: 2px solid transparent;
-            border-radius: var(--border-radius);
-            padding: 16px 12px;
-            color: var(--text-primary);
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all var(--transition);
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 70px;
-        }
-
-        .device-btn:hover {
-            border-color: var(--accent);
-            transform: translateY(-2px);
-        }
-
-        .device-btn:active {
-            transform: translateY(0);
-        }
-
-        .device-icon {
-            width: 22px;
-            height: 22px;
-            margin-bottom: 6px;
-            color: var(--text-primary);
-            stroke-width: 2;
-        }
-
-        .instructions-content, .questions-content {
-            flex: 1;
-            overflow-y: auto;
-        }
-
-        .instructions-block, .question-block {
-            padding: 16px;
-            border-radius: var(--border-radius);
-            margin-bottom: 16px;
-        }
-
-        .instructions-block.positive {
-            background: rgba(52, 199, 89, 0.15);
-            border-left: 4px solid var(--success);
-        }
-
-        .instructions-block.negative {
-            background: rgba(255, 59, 48, 0.15);
-            border-left: 4px solid var(--danger);
-        }
-
-        .instructions-block h3, .question-block p {
-            font-size: 14px;
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .instructions-block ol, .instructions-block ul {
-            padding-left: 20px;
-            font-size: 14px;
-            line-height: 1.6;
-            color: var(--text-secondary);
-        }
-
-        .instructions-block li {
-            margin-bottom: 8px;
-        }
-
-        .instructions-disclaimer {
-            padding: 16px;
-            background: var(--bg-card);
-            border-radius: var(--border-radius);
-            font-size: 13px;
-            color: var(--text-secondary);
-            line-height: 1.6;
-            margin-top: 8px;
-            border-left: 3px solid var(--accent);
-        }
-
-        .instructions-disclaimer strong {
-            color: var(--text-primary);
-            display: block;
-            margin-bottom: 8px;
-        }
-
-        .question-options {
-            display: flex;
-            gap: 8px;
-        }
-
+        .question-options { display: flex; flex-direction: column; gap: 8px; }
         .question-option {
-            flex: 1;
-            padding: 10px;
+            padding: 12px;
             background: var(--bg-primary);
             border: 2px solid transparent;
             border-radius: 8px;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 500;
             cursor: pointer;
             transition: all var(--transition);
             text-align: center;
             color: var(--text-primary);
-        }
-
-        .question-option:hover {
-            border-color: var(--accent);
-        }
-
-        .question-option.selected {
-            border-color: var(--accent);
-            background: rgba(0, 122, 255, 0.1);
-            color: var(--accent);
-        }
-
-        .success-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            flex: 1;
-            min-height: 60vh;
-        }
-
-        .success-icon {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            background: var(--success);
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 40px;
-            margin-bottom: 24px;
-        }
-
-        .success-content h2 {
-            font-size: 24px;
-            margin-bottom: 12px;
-        }
-
-        .success-content p {
-            color: var(--text-secondary);
-            margin-bottom: 16px;
-        }
-
-        .order-info {
-            margin-top: 16px;
-            padding: 12px 20px;
-            background: var(--bg-card);
-            border-radius: var(--border-radius);
-            font-size: 14px;
-        }
-
-        .phone-section {
-            margin-top: 20px;
-            padding: 20px;
-            background: var(--bg-card);
-            border-radius: var(--border-radius);
-            text-align: center;
-        }
-
-        .phone-section p {
-            font-size: 14px;
-            color: var(--text-secondary);
-            margin-bottom: 16px;
-        }
-
-        .phone-input {
             width: 100%;
-            padding: 14px 16px;
-            font-size: 18px;
-            font-weight: 500;
-            text-align: center;
-            border: 2px solid var(--bg-button-secondary);
-            border-radius: var(--border-radius);
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            outline: none;
-            transition: all var(--transition);
         }
+        .question-option:hover { border-color: var(--accent); }
+        .question-option.selected { border-color: var(--accent); background: rgba(0, 122, 255, 0.1); color: var(--accent); }
 
-        .phone-input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
-        }
+        .success-content { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; flex: 1; min-height: 60vh; }
+        .success-icon { width: 80px; height: 80px; border-radius: 50%; background: var(--success); color: white; display: flex; align-items: center; justify-content: center; font-size: 40px; margin-bottom: 24px; }
+        .success-content h2 { font-size: 24px; margin-bottom: 12px; }
+        .success-content p { color: var(--text-secondary); margin-bottom: 16px; }
+        .order-info { margin-top: 16px; padding: 12px 20px; background: var(--bg-card); border-radius: var(--border-radius); font-size: 14px; }
 
-        .phone-input.error {
-            border-color: var(--danger);
-        }
+        .phone-section { margin-top: 20px; padding: 20px; background: var(--bg-card); border-radius: var(--border-radius); text-align: center; }
+        .phone-section p { font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; }
+        .phone-input { width: 100%; padding: 14px 16px; font-size: 18px; font-weight: 500; text-align: center; border: 2px solid var(--bg-button-secondary); border-radius: var(--border-radius); background: var(--bg-primary); color: var(--text-primary); outline: none; transition: all var(--transition); }
+        .phone-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15); }
+        .phone-input.error { border-color: var(--danger); }
+        .phone-error-message { font-size: 12px; color: var(--danger); margin-top: 8px; min-height: 16px; }
+        .phone-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+        .phone-divider { font-size: 12px; color: var(--text-secondary); margin: 4px 0; }
 
-        .phone-error-message {
-            font-size: 12px;
-            color: var(--danger);
-            margin-top: 8px;
-            min-height: 16px;
-        }
+        .btn { padding: 16px 24px; border: none; border-radius: var(--border-radius); font-size: 16px; font-weight: 600; cursor: pointer; transition: all var(--transition); text-align: center; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-primary { background: var(--bg-button); color: white; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-secondary { background: var(--bg-button-secondary); color: var(--text-primary); }
+        .btn-secondary:hover { opacity: 0.8; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        .phone-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-top: 12px;
-        }
+        .loading { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: white; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
-        .phone-divider {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin: 4px 0;
-        }
+        .phone-success { padding: 12px; background: rgba(52, 199, 89, 0.15); border-radius: var(--border-radius); color: var(--success); font-size: 14px; font-weight: 500; }
 
-        .btn {
-            padding: 16px 24px;
-            border: none;
-            border-radius: var(--border-radius);
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all var(--transition);
-            text-align: center;
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .btn-primary {
-            background: var(--bg-button);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--accent-hover);
-        }
-
-        .btn-secondary {
-            background: var(--bg-button-secondary);
-            color: var(--text-primary);
-        }
-
-        .btn-secondary:hover {
-            opacity: 0.8;
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .loading {
-            display: inline-block;
-            width: 16px;
-            height: 16px;
-            border: 2px solid rgba(255,255,255,0.3);
-            border-radius: 50%;
-            border-top-color: white;
-            animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        .phone-success {
-            padding: 12px;
-            background: rgba(52, 199, 89, 0.15);
-            border-radius: var(--border-radius);
-            color: var(--success);
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        @media (max-width: 480px) {
-            #app { padding: 15px; }
-        }
+        @media (max-width: 480px) { #app { padding: 15px; } }
     </style>
 </head>
 <body>
     <div id="app">
-        <!-- Экран 1: Приветствие -->
         <section id="screen-welcome" class="screen active">
-            <div class="header">
-                <div class="logo">А</div>
-            </div>
+            <div class="header"><div class="logo">А</div></div>
             <div class="content">
                 <div class="welcome-message">
                     <p class="greeting" id="greeting-text">Здравствуйте! Это лаборатория «АЙКЭН».</p>
-                    <p class="mission">
-                        Мы не просто восстанавливаем данные — мы возвращаем самое ценное: 
-                        ваши воспоминания, документы, результаты работы.
-                    </p>
+                    <p class="mission">Мы не просто восстанавливаем данные — мы возвращаем самое ценное: ваши воспоминания, документы, результаты работы.</p>
                     <p class="experience">Работаем с любыми носителями с 1993 года.</p>
                 </div>
             </div>
             <div class="actions">
-                <button class="btn btn-primary" data-action="to-devices">
-                    <span>💻</span> Выбрать устройство
-                </button>
+                <button class="btn btn-primary" data-action="to-devices"><span>💻</span> Выбрать устройство</button>
             </div>
         </section>
 
-        <!-- Экран 2: Выбор устройства -->
         <section id="screen-devices" class="screen">
-            <div class="header">
-                <h2>Выберите устройство</h2>
-            </div>
+            <div class="header"><h2>Выберите устройство</h2></div>
             <div class="device-grid" id="device-grid"></div>
         </section>
 
-        <!-- Экран 3: Инструкции -->
         <section id="screen-instructions" class="screen">
-            <div class="header">
-                <h2 id="device-title">Устройство</h2>
-            </div>
+            <div class="header"><h2 id="device-title">Устройство</h2></div>
             <div class="content instructions-content">
-                <div class="instructions-block positive">
-                    <h3>✅ ЧТО МОЖНО СДЕЛАТЬ САМОСТОЯТЕЛЬНО:</h3>
-                    <ol id="can-do-list"></ol>
-                </div>
-                <div class="instructions-block negative">
-                    <h3>⚠️ ЧТО ДЕЛАТЬ НЕЛЬЗЯ:</h3>
-                    <ul id="cannot-do-list"></ul>
-                </div>
-                <div class="instructions-disclaimer">
-                    <strong>💡 Важно:</strong>
-                    Эти рекомендации позволят обезопасить ваши данные и помогут нам более точно установить причину неисправности.
-                </div>
+                <div class="instructions-block positive"><h3>✅ ЧТО МОЖНО СДЕЛАТЬ САМОСТОЯТЕЛЬНО:</h3><ol id="can-do-list"></ol></div>
+                <div class="instructions-block negative"><h3>⚠️ ЧТО ДЕЛАТЬ НЕЛЬЗЯ:</h3><ul id="cannot-do-list"></ul></div>
+                <div class="instructions-disclaimer"><strong>💡 Важно:</strong>Эти рекомендации позволят обезопасить ваши данные и помогут нам более точно установить причину неисправности.</div>
             </div>
             <div class="actions">
-                <button class="btn btn-primary" data-action="to-questions">
-                    <span>📋</span> Далее
-                </button>
-                <button class="btn btn-secondary" data-action="back-to-devices">
-                    Другое устройство
-                </button>
+                <button class="btn btn-primary" data-action="to-questions"><span></span> Далее</button>
+                <button class="btn btn-secondary" data-action="back-to-devices">Другое устройство</button>
             </div>
         </section>
 
-        <!-- Экран 4: Вопросы -->
         <section id="screen-questions" class="screen">
-            <div class="header">
-                <h2>Дополнительная информация</h2>
-            </div>
+            <div class="header"><h2>Дополнительная информация</h2></div>
             <div class="content questions-content">
                 <div class="question-block" data-question="formatted">
-                    <p>Производилось ли форматирование?</p>
+                    <p>Производилось ли форматирование устройства?</p>
                     <div class="question-options">
                         <button class="question-option" data-value="yes">Да</button>
                         <button class="question-option" data-value="no">Нет</button>
                         <button class="question-option" data-value="unknown">Не знаю</button>
                     </div>
                 </div>
+                
                 <div class="question-block" data-question="recovery_attempts">
-                    <p>Были ли попытки восстановления?</p>
+                    <p>Были ли попытки самостоятельного восстановления?</p>
                     <div class="question-options">
                         <button class="question-option" data-value="yes">Да</button>
                         <button class="question-option" data-value="no">Нет</button>
                     </div>
                 </div>
+                
                 <div class="question-block" data-question="problem_time">
                     <p>Как давно возникла проблема?</p>
                     <div class="question-options">
@@ -510,8 +188,9 @@
                         <button class="question-option" data-value="long">Давно</button>
                     </div>
                 </div>
+                
                 <div class="question-block" data-question="physical_damage">
-                    <p>Есть ли физические повреждения?</p>
+                    <p>Есть ли физические повреждения устройства?</p>
                     <div class="question-options">
                         <button class="question-option" data-value="yes">Да</button>
                         <button class="question-option" data-value="no">Нет</button>
@@ -520,26 +199,17 @@
                 </div>
             </div>
             <div class="actions">
-                <button class="btn btn-primary" data-action="send-request">
-                    <span>📩</span> Отправить заявку
-                </button>
-                <button class="btn btn-secondary" data-action="back-to-instructions">
-                    Назад
-                </button>
+                <button class="btn btn-primary" data-action="send-request"><span>📩</span> Отправить заявку</button>
+                <button class="btn btn-secondary" data-action="back-to-instructions">Назад к инструкциям</button>
             </div>
         </section>
 
-        <!-- Экран 5: Успех -->
         <section id="screen-success" class="screen">
             <div class="content success-content">
                 <div class="success-icon">✓</div>
                 <h2>Заявка принята!</h2>
                 <p>Наш специалист свяжется с вами.</p>
-                <p class="order-info">
-                    Номер заявки: <strong id="order-number"></strong><br>
-                    <span id="user-info" style="font-size: 12px; margin-top: 8px; display: block;"></span>
-                </p>
-                
+                <p class="order-info">Номер заявки: <strong id="order-number"></strong><br><span id="user-info" style="font-size: 12px; margin-top: 8px; display: block;"></span></p>
                 <div class="phone-section" id="phone-section">
                     <p>📱 Для связи укажите номер</p>
                     <input type="tel" id="phone-input" class="phone-input" placeholder="+7 (___) ___-__-__" maxlength="18">
@@ -549,9 +219,7 @@
                         <div class="phone-divider">или</div>
                         <button class="btn btn-secondary" data-action="skip-phone">Пропустить</button>
                     </div>
-                    <div id="phone-success-message" style="display: none;">
-                        <div class="phone-success">✅ Номер сохранён</div>
-                    </div>
+                    <div id="phone-success-message" style="display: none;"><div class="phone-success">✅ Номер сохранён</div></div>
                 </div>
             </div>
             <div class="actions">
@@ -574,27 +242,14 @@
             'other': { name: 'Другое', icon: 'help-circle', canDo: ['Опишите проблему', 'Не ремонтируйте сами', 'Сохраните как есть'], cannotDo: ['Не разбирайте', 'Не мочите', 'Не используйте без консультации'] }
         };
 
-        const state = {
-            selectedDevice: null,
-            orderNumber: null,
-            userData: null,
-            phone: null,
-            initData: null,
-            answers: { formatted: null, recovery_attempts: null, problem_time: null, physical_damage: null }
-        };
+        const state = { selectedDevice: null, orderNumber: null, userData: null, phone: null, initData: null, answers: { formatted: null, recovery_attempts: null, problem_time: null, physical_damage: null } };
 
-        // ============================================
-        // УНИВЕРСАЛЬНЫЙ WEBAPP (MAX + Telegram)
-        // ============================================
         const WebApp = window.WebApp || window.Telegram?.WebApp;
+        const GOOGLE_SHEETS_URL = 'ВСТАВЬТЕ_СЮДА_ВАШ_URL_ИЗ_GOOGLE_APPS_SCRIPT';
 
         function safeCall(obj, method, ...args) {
             if (obj && typeof obj[method] === 'function') {
-                try {
-                    return obj[method](...args);
-                } catch (e) {
-                    console.warn(`Method ${method} failed:`, e);
-                }
+                try { return obj[method](...args); } catch (e) { console.warn(`Method ${method} failed:`, e); }
             }
             return undefined;
         }
@@ -604,7 +259,6 @@
             if (digits.startsWith('8')) digits = '7' + digits.slice(1);
             if (!digits.startsWith('7')) digits = '7' + digits;
             digits = digits.slice(0, 11);
-            
             let formatted = '+7';
             if (digits.length > 1) formatted += ' (' + digits.slice(1, 4);
             if (digits.length >= 4) formatted += ') ' + digits.slice(4, 7);
@@ -613,25 +267,10 @@
             return formatted;
         }
 
-        function getCleanPhone(value) {
-            const digits = value.replace(/\D/g, '');
-            return (digits.length === 11 && digits.startsWith('7')) ? '+7' + digits.slice(1) : null;
-        }
-
-        function validatePhone(phone) {
-            const digits = phone.replace(/\D/g, '');
-            return digits.length === 11 && digits.startsWith('7');
-        }
-
-        function showPhoneError(message) {
-            document.getElementById('phone-error').textContent = message;
-            document.getElementById('phone-input').classList.add('error');
-            setTimeout(() => document.getElementById('phone-input').classList.remove('error'), 2000);
-        }
-
-        function clearPhoneError() {
-            document.getElementById('phone-error').textContent = '';
-        }
+        function getCleanPhone(value) { const digits = value.replace(/\D/g, ''); return (digits.length === 11 && digits.startsWith('7')) ? '+7' + digits.slice(1) : null; }
+        function validatePhone(phone) { const digits = phone.replace(/\D/g, ''); return digits.length === 11 && digits.startsWith('7'); }
+        function showPhoneError(message) { document.getElementById('phone-error').textContent = message; document.getElementById('phone-input').classList.add('error'); setTimeout(() => document.getElementById('phone-input').classList.remove('error'), 2000); }
+        function clearPhoneError() { document.getElementById('phone-error').textContent = ''; }
 
         function generateOrderNumber(deviceKey) {
             const now = new Date();
@@ -642,36 +281,17 @@
         }
 
         async function initWebApp() {
-            if (!WebApp) {
-                console.warn('⚠️ WebApp не найден — локальный режим');
-                document.getElementById('greeting-text').textContent = 'Здравствуйте! Это лаборатория «АЙКЭН».';
-                return;
-            }
-            
+            if (!WebApp) { console.warn('⚠️ WebApp не найден — локальный режим'); return; }
             safeCall(WebApp, 'ready');
             safeCall(WebApp, 'expand');
-            
             state.initData = WebApp.initData || null;
             if (WebApp.initDataUnsafe?.user) {
                 state.userData = WebApp.initDataUnsafe.user;
-                if (state.userData.first_name) {
-                    document.getElementById('greeting-text').textContent = `Здравствуйте, ${state.userData.first_name}! Это лаборатория «АЙКЭН».`;
-                }
+                if (state.userData.first_name) document.getElementById('greeting-text').textContent = `Здравствуйте, ${state.userData.first_name}! Это лаборатория «АЙКЭН».`;
             }
-            
             applyTheme();
             watchThemeChanges();
-            
-            // Загрузка из localStorage (фоллбэк для Telegram)
-            try {
-                const lastDevice = localStorage.getItem('last_device');
-                if (lastDevice && devicesData[lastDevice]) {
-                    console.log('📱 Последний выбор:', lastDevice);
-                }
-            } catch (e) {}
-            
             console.log('✅ WebApp инициализирован');
-            console.log('Платформа:', WebApp.platform);
         }
 
         function applyTheme() {
@@ -691,12 +311,8 @@
         }
 
         function watchThemeChanges() {
-            if (WebApp) {
-                WebApp.onEvent?.('themeChanged', applyTheme);
-            }
-            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-                document.body.classList.toggle('theme-dark', e.matches);
-            });
+            if (WebApp) WebApp.onEvent?.('themeChanged', applyTheme);
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => document.body.classList.toggle('theme-dark', e.matches));
         }
 
         async function showScreen(screenId) {
@@ -704,23 +320,13 @@
             document.getElementById(screenId).classList.add('active');
             window.scrollTo(0, 0);
             safeCall(WebApp, 'expand');
-            
             if (WebApp?.BackButton) {
-                if (screenId === 'screen-welcome' || screenId === 'screen-devices' || screenId === 'screen-success') {
-                    safeCall(WebApp.BackButton, 'hide');
-                } else {
-                    safeCall(WebApp.BackButton, 'show');
-                }
+                if (screenId === 'screen-welcome' || screenId === 'screen-devices' || screenId === 'screen-success') safeCall(WebApp.BackButton, 'hide');
+                else safeCall(WebApp.BackButton, 'show');
                 WebApp.BackButton.offClick?.(handleBackButton);
                 WebApp.BackButton.onClick?.(handleBackButton);
             }
-            
-            if (screenId === 'screen-success') {
-                setTimeout(() => {
-                    const phoneInput = document.getElementById('phone-input');
-                    if (phoneInput && !state.phone) phoneInput.focus();
-                }, 400);
-            }
+            if (screenId === 'screen-success') setTimeout(() => { const phoneInput = document.getElementById('phone-input'); if (phoneInput && !state.phone) phoneInput.focus(); }, 400);
         }
 
         function handleBackButton() {
@@ -730,12 +336,6 @@
             else if (current === 'screen-devices') showScreen('screen-welcome');
         }
 
-        async function saveLastDevice(deviceKey) {
-            try {
-                localStorage.setItem('last_device', deviceKey);
-            } catch (e) {}
-        }
-
         function renderDevices() {
             const grid = document.getElementById('device-grid');
             grid.innerHTML = '';
@@ -743,10 +343,7 @@
                 const btn = document.createElement('button');
                 btn.className = 'device-btn';
                 btn.innerHTML = `<i data-lucide="${device.icon}" class="device-icon"></i><span>${device.name}</span>`;
-                btn.addEventListener('click', () => {
-                    safeCall(WebApp?.HapticFeedback, 'impactOccurred', 'light');
-                    selectDevice(key);
-                });
+                btn.addEventListener('click', () => { safeCall(WebApp?.HapticFeedback, 'impactOccurred', 'light'); selectDevice(key); });
                 grid.appendChild(btn);
             });
             lucide.createIcons();
@@ -758,7 +355,6 @@
             document.getElementById('device-title').textContent = device.name;
             document.getElementById('can-do-list').innerHTML = device.canDo.map(item => `<li>${item}</li>`).join('');
             document.getElementById('cannot-do-list').innerHTML = device.cannotDo.map(item => `<li>${item}</li>`).join('');
-            await saveLastDevice(deviceKey);
             showScreen('screen-instructions');
         }
 
@@ -794,7 +390,23 @@
                     userData: state.userData
                 };
                 
-                console.log(' Заявка:', orderData);
+                console.log('📩 Заявка:', orderData);
+                
+                // Отправка в Google Sheets (если URL указан)
+                if (GOOGLE_SHEETS_URL !== 'ВСТАВЬТЕ_СЮДА_ВАШ_URL_ИЗ_GOOGLE_APPS_SCRIPT') {
+                    try {
+                        await fetch(GOOGLE_SHEETS_URL, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(orderData)
+                        });
+                        console.log('✅ Отправлено в Google Sheets');
+                    } catch (e) {
+                        console.warn('️ Не удалось отправить в Google Sheets:', e);
+                    }
+                }
+                
                 safeCall(WebApp, 'sendData', JSON.stringify({ action: 'order_created', ...orderData }));
                 safeCall(WebApp?.HapticFeedback, 'notificationOccurred', 'success');
                 
@@ -810,7 +422,7 @@
                 
                 showScreen('screen-success');
             } catch (e) {
-                console.error(e);
+                console.error('❌ Ошибка:', e);
                 safeCall(WebApp?.HapticFeedback, 'notificationOccurred', 'error');
                 alert('Ошибка. Попробуйте позже.');
             } finally {
@@ -828,23 +440,58 @@
             
             if (!value) {
                 showPhoneError('Введите номер');
+                safeCall(WebApp?.HapticFeedback, 'notificationOccurred', 'warning');
                 return;
             }
             if (!validatePhone(value)) {
                 showPhoneError('Введите корректный номер');
+                safeCall(WebApp?.HapticFeedback, 'notificationOccurred', 'warning');
                 return;
             }
             
-            state.phone = getCleanPhone(value);
-            console.log('📱 Телефон:', state.phone);
+            const cleanPhone = getCleanPhone(value);
+            const original = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Отправка...';
             
-            document.getElementById('phone-section').style.display = 'none';
-            document.getElementById('phone-success-message').style.display = 'block';
-            safeCall(WebApp?.HapticFeedback, 'notificationOccurred', 'success');
+            try {
+                state.phone = cleanPhone;
+                console.log(' Телефон:', cleanPhone);
+                
+                // Отправка телефона в Google Sheets
+                if (GOOGLE_SHEETS_URL !== 'ВСТАВЬТЕ_СЮДА_ВАШ_URL_ИЗ_GOOGLE_APPS_SCRIPT' && state.orderNumber) {
+                    try {
+                        await fetch(GOOGLE_SHEETS_URL, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                orderNumber: state.orderNumber,
+                                phone: cleanPhone,
+                                update: true
+                            })
+                        });
+                    } catch (e) {
+                        console.warn('️ Не удалось отправить телефон:', e);
+                    }
+                }
+                
+                document.getElementById('phone-section').style.display = 'none';
+                document.getElementById('phone-success-message').style.display = 'block';
+                safeCall(WebApp?.HapticFeedback, 'notificationOccurred', 'success');
+            } catch (e) {
+                console.error('Ошибка:', e);
+                showPhoneError('Не удалось сохранить номер');
+                safeCall(WebApp?.HapticFeedback, 'notificationOccurred', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = original;
+            }
         }
 
         function skipPhone() {
             document.getElementById('phone-section').style.display = 'none';
+            safeCall(WebApp?.HapticFeedback, 'impactOccurred', 'light');
         }
 
         function restart() {
